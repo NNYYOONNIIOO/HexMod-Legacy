@@ -24,6 +24,7 @@ import java.util.List;
 @EventBusSubscriber(modid = "hexcasting", value = Side.CLIENT)
 public final class InlineTooltipEvents {
     private static final List<TooltipCapture> CAPTURES = new ArrayList<>();
+    private static TooltipCapture renderingCapture;
     private static final int PREVIEW_SIZE = 128;
     private static final int PREVIEW_RESERVED_LINES = 14;
     private static final int PREVIEW_RESERVED_WIDTH = 32;
@@ -139,6 +140,18 @@ public final class InlineTooltipEvents {
         }
     }
 
+    /** Bind only the tooltip that is actually about to be rendered, before wrapping. */
+    @SubscribeEvent
+    public static void onTooltipPre(RenderTooltipEvent.Pre event) {
+        synchronized (CAPTURES) {
+            renderingCapture = event == null ? null
+                : findCapture(event.getStack(), event.getLines());
+            if (renderingCapture != null) {
+                CAPTURES.remove(renderingCapture);
+            }
+        }
+    }
+
     /** Draw the decoded glyphs after Forge has drawn the normal tooltip text. */
     @SubscribeEvent
     public static void onTooltipPostText(RenderTooltipEvent.PostText event) {
@@ -149,10 +162,8 @@ public final class InlineTooltipEvents {
 
         TooltipCapture capture;
         synchronized (CAPTURES) {
-            capture = findCapture(event.getStack());
-            if (capture != null) {
-                CAPTURES.remove(capture);
-            }
+            capture = renderingCapture;
+            renderingCapture = null;
         }
         if (capture == null && event.getStack() != null
             && event.getStack().getItem() instanceof at.petra_k.hexcasting.common.item.ItemHexStaff) {
@@ -210,19 +221,21 @@ public final class InlineTooltipEvents {
         }
     }
 
-    private static TooltipCapture findCapture(ItemStack stack) {
-        if (CAPTURES.isEmpty()) {
+    private static TooltipCapture findCapture(ItemStack stack, List<String> lines) {
+        if (lines == null) {
             return null;
         }
         for (TooltipCapture capture : CAPTURES) {
-            if (capture.stack == stack) {
+            // JEI and other GUIs may supply a copied stack or no stack at all.
+            // In either case, require the prepared tooltip text to match;
+            // startup tooltip queries are not necessarily followed by a draw.
+            if (capture.matchesTooltip(lines)
+                && (stack == null || stack.isEmpty()
+                    || ItemStack.areItemStacksEqual(capture.stackSnapshot, stack))) {
                 return capture;
             }
         }
-        // Forge normally passes the same object through both events. If a
-        // renderer copied the stack, the most recent capture is still the
-        // only safe candidate because tooltip rendering is synchronous.
-        return CAPTURES.get(0);
+        return null;
     }
 
     private static void removeCapture(ItemStack stack) {
@@ -297,6 +310,7 @@ public final class InlineTooltipEvents {
 
     private static final class TooltipCapture {
         private final ItemStack stack;
+        private final ItemStack stackSnapshot;
         private List<String> lines;
         private final HexPattern previewPattern;
         private final boolean ancient;
@@ -312,6 +326,7 @@ public final class InlineTooltipEvents {
                                int textLineCount, MediaTooltip.Entry media,
                                int mediaLineIndex, int originalTooltipWidth) {
             this.stack = stack;
+            this.stackSnapshot = stack == null ? ItemStack.EMPTY : stack.copy();
             this.lines = Collections.unmodifiableList(new ArrayList<>(lines));
             this.previewPattern = previewPattern;
             this.ancient = ancient;
@@ -320,6 +335,23 @@ public final class InlineTooltipEvents {
             this.media = media;
             this.mediaLineIndex = mediaLineIndex;
             this.originalTooltipWidth = Math.max(0, originalTooltipWidth);
+        }
+
+        private boolean matchesTooltip(List<String> tooltipLines) {
+            if (tooltipLines.size() < lines.size()) {
+                return false;
+            }
+            for (int index = 0; index < lines.size(); index++) {
+                // GuiScreen adds rarity/description colours after ItemTooltipEvent.
+                String prepared = InlinePatternChatRenderer.stripFormatting(
+                    InlinePatternChatRenderer.stripTokenText(lines.get(index)));
+                String rendered = InlinePatternChatRenderer.stripFormatting(
+                    tooltipLines.get(index));
+                if (!prepared.equals(rendered)) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         private boolean hasTokens() {

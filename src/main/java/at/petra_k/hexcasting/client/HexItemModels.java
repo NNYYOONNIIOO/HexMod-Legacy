@@ -29,7 +29,6 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraft.util.ResourceLocation;
-import vazkii.patchouli.common.item.PatchouliItems;
 import com.google.common.collect.ImmutableMap;
 
 /** Client-only 1.12.2 item model registration. */
@@ -47,14 +46,6 @@ public final class HexItemModels {
         registerGaslightingProperties();
         registerGaslightingModels();
         registerLegacyResourceProperties();
-        if (PatchouliItems.book != null) {
-            ModelLoader.setCustomModelResourceLocation(
-                PatchouliItems.book,
-                0,
-                new ModelResourceLocation(new ResourceLocation(HexAPI.MOD_ID, "patchouli_book"), "inventory")
-            );
-        }
-
         for (Item item : HexItems.allItems()) {
             if (item.getRegistryName() != null) {
                 ResourceLocation modelId = item.getRegistryName();

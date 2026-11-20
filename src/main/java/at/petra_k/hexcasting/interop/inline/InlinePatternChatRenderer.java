@@ -1,6 +1,7 @@
 package at.petra_k.hexcasting.interop.inline;
 
 import at.petra_k.hexcasting.api.casting.math.HexPattern;
+import com.samsthenerd.inline.api.InlineTextComponents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ChatLine;
 import net.minecraft.client.gui.FontRenderer;
@@ -8,7 +9,6 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.gui.GuiNewChat;
 import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
@@ -107,13 +107,8 @@ public final class InlinePatternChatRenderer {
 
     /** Replace private tokens with a width-preserving blank in vanilla chat. */
     public static ITextComponent stripTokens(ITextComponent message) {
-        if (message == null) {
-            return null;
-        }
-        TextComponentString result = new TextComponentString(
-            stripTokenText(message.getUnformattedText()));
-        result.setStyle(message.getStyle());
-        return result;
+        return InlineTextComponents.map(message,
+            text -> containsTokens(text) ? stripTokenText(text) : text);
     }
 
     /** Return the text that vanilla 1.12.2 should measure and draw. */

@@ -111,34 +111,9 @@ public final class InlineAPI {
         return new TextComponentString(rendered);
     }
 
-    /**
-     * Rebuilds a vanilla chat component with Inline placeholders rendered as
-     * deterministic text. The original component style is retained on the
-     * root, while 1.12.2-compatible data stays independent of modern text
-     * mixins.
-     */
+    /** Formats Inline text while preserving translations, siblings, and their styles. */
     public static ITextComponent formatChat(ITextComponent message, MatchContext context) {
-        if (message == null) {
-            return null;
-        }
-        String text = message.getUnformattedText();
-        TextComponentString result = new TextComponentString("");
-        result.setStyle(message.getStyle());
-        int cursor = 0;
-        while (cursor < text.length()) {
-            InlineMatch next = findNext(text, cursor, context);
-            if (next == null) {
-                result.appendSibling(new TextComponentString(text.substring(cursor)));
-                break;
-            }
-            if (next.getStart() > cursor) {
-                result.appendSibling(new TextComponentString(
-                    text.substring(cursor, next.getStart())));
-            }
-            result.appendSibling(asText(next.getData(), context));
-            cursor = next.getEnd();
-        }
-        return result;
+        return InlineTextComponents.map(message, text -> formatPlainText(text, context));
     }
 
     /** Formats Inline placeholders for 1.12.2 APIs that accept plain strings. */
