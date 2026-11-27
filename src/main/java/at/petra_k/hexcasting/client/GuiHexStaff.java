@@ -133,6 +133,18 @@ public final class GuiHexStaff extends GuiScreen {
     }
 
     @Override
+    public void updateScreen() {
+        super.updateScreen();
+        // Mishaps can drop the staff before or after the cast-result packet
+        // reaches the client. Follow the synchronized casting hand rather
+        // than relying on a particular spell's failure notification.
+        if (mc != null && (mc.player == null || mc.player.isDead
+            || !ItemHexStaff.isStaff(mc.player.getHeldItem(hand)))) {
+            mc.displayGuiScreen(null);
+        }
+    }
+
+    @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         super.drawScreen(mouseX, mouseY, partialTicks);
         GlStateManager.pushMatrix();

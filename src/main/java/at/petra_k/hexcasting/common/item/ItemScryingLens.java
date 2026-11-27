@@ -17,7 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.Optional;
 
-/** BaublesEX-backed wearable equivalent of Hex Casting's scrying lens. */
+/** Wearable scrying lens with optional Baubles / BaublesEX support. */
 @Optional.Interface(iface = "baubles.api.IBauble", modid = "baubles", striprefs = true)
 public final class ItemScryingLens extends Item implements IBauble {
     /** The same multiplicative grid modifier as Hex's GRID_ZOOM attribute. */
@@ -57,13 +57,13 @@ public final class ItemScryingLens extends Item implements IBauble {
     @Override
     @Optional.Method(modid = "baubles")
     public void onWornTick(ItemStack itemstack, EntityLivingBase player) {
-        // BaublesEX invokes this hook for the head slot.  The 1.12.2 port
+        // Baubles and BaublesEX invoke this hook for the head slot. The port
         // computes the effective values from the current equipment instead
         // of mutating a player attribute every tick, so there is no per-stack
         // state to update here.
     }
 
-    /** Return whether a player has a lens in a hand, head slot, or BaublesEX. */
+    /** Return whether a player has a lens in a hand, head slot, or bauble slot. */
     public static boolean isEquipped(EntityPlayer player) {
         if (player == null) {
             return false;

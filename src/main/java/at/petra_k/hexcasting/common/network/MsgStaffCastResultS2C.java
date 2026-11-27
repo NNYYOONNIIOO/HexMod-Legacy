@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.List;
 
 import at.petra_k.hexcasting.common.casting.StaffCastExecutor;
+import at.petra_k.hexcasting.common.item.ItemHexStaff;
 
 /** Client feedback for one server-side staff VM step. */
 public final class MsgStaffCastResultS2C implements PaucalMessage {
@@ -48,7 +49,7 @@ public final class MsgStaffCastResultS2C implements PaucalMessage {
             outcome == null ? 0 : outcome.getStackSize(),
             outcome == null ? 0 : outcome.getParenDepth(),
             outcome != null && outcome.isEscapeNext(),
-            closesStaffGuiAfterFailure(outcome),
+            closesStaffGuiAfterFailure(hand, outcome),
             outcome == null ? Collections.<String>emptyList()
                 : outcome.getStackPreview());
     }
@@ -139,13 +140,16 @@ public final class MsgStaffCastResultS2C implements PaucalMessage {
     }
 
     private static boolean closesStaffGuiAfterFailure(
-        StaffCastExecutor.CastOutcome outcome) {
-        if (outcome == null || outcome.isSuccess() || outcome.getMishap() == null
-            || outcome.getMishap().getActionId() == null) {
+        EnumHand hand, StaffCastExecutor.CastOutcome outcome) {
+        if (outcome == null || outcome.isSuccess() || outcome.getMishap() == null) {
             return false;
         }
-        return "hexcasting:craft/battery".equals(
-            outcome.getMishap().getActionId().toString());
+        EntityPlayer caster = outcome.getMishap().getCaster();
+        // Side effects have already run: close for any mishap that removed
+        // the casting staff, while leaving recoverable errors drawable.
+        EnumHand castingHand = hand == null ? EnumHand.MAIN_HAND : hand;
+        return caster != null
+            && !ItemHexStaff.isStaff(caster.getHeldItem(castingHand));
     }
 
     public static void register() {

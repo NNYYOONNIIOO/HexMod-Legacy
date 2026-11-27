@@ -2,23 +2,24 @@ package at.petra_k.hexcasting.interop.baubles;
 
 import baubles.api.BaublesApi;
 import baubles.api.cap.IBaublesItemHandler;
-import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-/** Direct BaublesEX 1.12.2 integration shared by gameplay and client code. */
+/** Shared Baubles / BaublesEX integration using the original player API. */
 public final class BaublesExCompat {
     private BaublesExCompat() {
     }
 
-    public static void forEach(EntityLivingBase entity, Consumer<ItemStack> consumer) {
-        if (entity == null || consumer == null) {
+    public static void forEach(EntityPlayer player, Consumer<ItemStack> consumer) {
+        if (player == null || consumer == null) {
             return;
         }
-        IBaublesItemHandler handler = BaublesApi.getBaublesHandler(entity);
+        // The EntityLivingBase overload exists only in BaublesEX. Both mods
+        // provide this EntityPlayer overload with the same binary signature.
+        IBaublesItemHandler handler = BaublesApi.getBaublesHandler(player);
         if (handler == null) {
             return;
         }
@@ -27,11 +28,11 @@ public final class BaublesExCompat {
         }
     }
 
-    public static boolean contains(EntityLivingBase entity, Predicate<ItemStack> predicate) {
-        if (entity == null || predicate == null) {
+    public static boolean contains(EntityPlayer player, Predicate<ItemStack> predicate) {
+        if (player == null || predicate == null) {
             return false;
         }
-        IBaublesItemHandler handler = BaublesApi.getBaublesHandler(entity);
+        IBaublesItemHandler handler = BaublesApi.getBaublesHandler(player);
         if (handler == null) {
             return false;
         }

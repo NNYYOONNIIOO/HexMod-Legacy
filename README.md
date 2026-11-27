@@ -29,7 +29,7 @@ required to launch Hex Casting: Legacy unless a specific integration is being
 used:
 
 - [Just Enough Items](https://www.curseforge.com/minecraft/mc-mods/jei)
-- [BaublesEX](https://www.curseforge.com/minecraft/mc-mods/baubles-ex)
+- Baubles or [BaublesEX](https://www.curseforge.com/minecraft/mc-mods/baubles-ex) (install one)
 - [Unseen's Nether Backport](https://www.curseforge.com/minecraft/mc-mods/unseens-nether-backport)
 - [BambooDecor](https://www.curseforge.com/minecraft/mc-mods/bamboodecor)
 - [Cherry_on_1.12.2](https://www.curseforge.com/minecraft/mc-mods/cherry-on-1-12-2)
