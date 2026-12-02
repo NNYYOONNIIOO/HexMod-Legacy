@@ -30,6 +30,8 @@ import at.petra_k.hexcasting.api.casting.math.HexDir;
 import at.petra_k.hexcasting.api.casting.math.HexPattern;
 import at.petra_k.hexcasting.common.casting.HexArithmetics;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundEvent;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
 
 import java.util.Arrays;
@@ -48,6 +50,7 @@ import at.petra_k.hexcasting.common.effect.HexPigmentSource;
 import at.petra_k.hexcasting.common.config.HexConfig;
 import at.petra_k.hexcasting.common.network.MsgBeepS2C;
 import at.petrak.paucal.api.PaucalAPI;
+import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
 
 /**
@@ -4169,9 +4172,7 @@ throw Mishap.invalidContext("hexcasting.error.get_media_context");
                         newTile.markDirty();
                     }
                     BrainsweepRecipes.markBrainswept(living);
-                    net.minecraft.util.SoundEvent deathSound =
-                        ((at.petra_k.hexcasting.mixin.AccessorEntityLivingBase) living)
-                            .hexcasting$getDeathSound();
+                    SoundEvent deathSound = brainsweepDeathSound(living);
                     if (deathSound != null) {
                         player.world.playSound(null, entity.getPosition(), deathSound,
                             net.minecraft.util.SoundCategory.AMBIENT, 0.8F, 1.0F);
@@ -4182,6 +4183,16 @@ throw Mishap.invalidContext("hexcasting.error.get_media_context");
                 }
             }
         });
+
+    private static SoundEvent brainsweepDeathSound(EntityLivingBase entity) {
+        try {
+            return (SoundEvent) ReflectionHelper.findMethod(EntityLivingBase.class,
+                "getDeathSound", "func_184615_bR").invoke(entity);
+        } catch (ReflectiveOperationException | ReflectionHelper.UnableToFindMethodException e) {
+            // A creature's optional sound must not undo a successful recipe.
+            return null;
+        }
+    }
 
     /** Teleport an entity by a finite displacement vector. */
     public static final ResourceLocation TELEPORT_GREAT_ID =

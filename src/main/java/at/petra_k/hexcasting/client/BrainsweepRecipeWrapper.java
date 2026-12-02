@@ -371,9 +371,8 @@ public final class BrainsweepRecipeWrapper implements IRecipeWrapper {
     }
 
     /**
-     * JEI used to render only the vanilla villager. The Allay recipe is
-     * supplied by Raids Backport, so resolve its registered entity class at
-     * runtime instead of inventing a second model in Hex Casting.
+     * Use the registered entity renderer for the FFD Allay and for
+     * third-party entities specified by scripted recipes.
      */
     private static Entity createDisplayEntity(World world, String entityType,
                                               net.minecraft.nbt.NBTTagCompound entityNbt) {

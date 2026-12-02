@@ -1,6 +1,6 @@
 package at.petra_k.hexcasting.common.lib.hex;
 
-import at.petra_k.hexcasting.common.misc.AmethystCompat;
+import at.petra_k.hexcasting.common.misc.FfdContent;
 import net.minecraft.block.Block;
 import net.minecraft.block.properties.IProperty;
 import net.minecraft.block.state.IBlockState;
@@ -30,10 +30,7 @@ import java.util.Map;
  *
  * <p>Modern Hex loads these recipes from data packs.  1.12.2 has no matching
  * recipe type, so this small table keeps the same matching rules in code and
- * only exposes recipes whose result blocks are actually registered in this
- * port.  In particular, the modern Allay/amethyst pair remains an optional
- * compatibility entry: it becomes usable when another mod supplies an
- * Allay-like entity and the corresponding result block.</p>
+ * uses Farmer's Future Delight for the Allay and amethyst blocks.</p>
  */
 public final class BrainsweepRecipes {
     public static final String BRAINSWEPT_TAG = "hexcasting:brainswept";
@@ -42,10 +39,10 @@ public final class BrainsweepRecipes {
     private static final long ALLAY_MEDIA_COST = 100_000L;
     private static final List<CustomRecipe> CUSTOM_RECIPES = new ArrayList<>();
     private static final List<DisplayRecipe> BASE_DISPLAY_RECIPES = Collections.unmodifiableList(Arrays.asList(
-        new DisplayRecipe("minecraft:amethyst_block", "raids:allay", null, 1,
+        new DisplayRecipe(FfdContent.AMETHYST_BLOCK.toString(), "minecraft:villager", null, 3,
+            FfdContent.BUDDING_AMETHYST.toString(), VILLAGER_MEDIA_COST),
+        new DisplayRecipe(FfdContent.AMETHYST_BLOCK.toString(), FfdContent.ALLAY.toString(), null, 1,
             "hexcasting:quenched_allay", ALLAY_MEDIA_COST),
-        new DisplayRecipe("minecraft:amethyst_block", "minecraft:villager", null, 3,
-            "minecraft:budding_amethyst", VILLAGER_MEDIA_COST),
         new DisplayRecipe("hexcasting:akashic_connector", "minecraft:villager", "librarian", 5,
             "hexcasting:akashic_record", VILLAGER_MEDIA_COST),
         new DisplayRecipe("hexcasting:impetus/empty", "minecraft:villager", "fletcher", 2,
@@ -152,27 +149,7 @@ public final class BrainsweepRecipes {
      * provide the human-readable recipe list that 1.12.2 lacks.
      */
     public static List<DisplayRecipe> displayRecipes() {
-        List<DisplayRecipe> recipes = new ArrayList<>();
-        if (AmethystCompat.hasProvider()) {
-            ResourceLocation block = AmethystCompat.blockId();
-            ResourceLocation budding = AmethystCompat.buddingBlockId();
-            if (block != null && budding != null) {
-                recipes.add(new DisplayRecipe(block.toString(),
-                    "minecraft:villager", null, 3, budding.toString(),
-                    VILLAGER_MEDIA_COST));
-                recipes.add(new DisplayRecipe(block.toString(),
-                    "raids:allay", null, 1, "hexcasting:quenched_allay",
-                    ALLAY_MEDIA_COST));
-            }
-        } else {
-            // Preserve the pre-provider fallback for worlds using the
-            // Hex/vanilla stand-in or another mod's vanilla amethyst blocks.
-            recipes.addAll(BASE_DISPLAY_RECIPES);
-        }
-
-        if (AmethystCompat.hasProvider()) {
-            recipes.addAll(BASE_DISPLAY_RECIPES.subList(2, BASE_DISPLAY_RECIPES.size()));
-        }
+        List<DisplayRecipe> recipes = new ArrayList<>(BASE_DISPLAY_RECIPES);
         synchronized (BrainsweepRecipes.class) {
             for (CustomRecipe recipe : CUSTOM_RECIPES) {
                 ResourceLocation inputId = RecipeStackMatcher.itemId(recipe.input);
@@ -220,14 +197,9 @@ public final class BrainsweepRecipes {
             }
         }
 
-        // 1.12.2 does not contain the vanilla entries.  Keeping the recipe
-        // conditional makes the port use the Raids Backport Allay and avoids
-        // treating a fictional minecraft:allay entity as a valid target.
-        if (isAllayLike(victim) && isAmethystInput(blockId)) {
-            Match result = result(input, "hexcasting:quenched_allay", ALLAY_MEDIA_COST);
-            if (result != null) {
-                return result;
-            }
+        boolean amethystInput = FfdContent.AMETHYST_BLOCK.equals(input.getBlock().getRegistryName());
+        if (amethystInput && FfdContent.ALLAY.equals(victimId)) {
+            return result(input, "hexcasting:quenched_allay", ALLAY_MEDIA_COST);
         }
 
         if (!(victim instanceof EntityVillager)) {
@@ -236,17 +208,9 @@ public final class BrainsweepRecipes {
 
         EntityVillager villager = (EntityVillager) victim;
 
-        // Any sufficiently experienced villager can grow budding amethyst in
-        // modern Hex.  The provider-specific pair is selected dynamically so
-        // installing both backports cannot make the same recipe target both.
-        if (isAmethystInput(blockId) && villagerLevel(villager) >= 3) {
-            ResourceLocation budding = AmethystCompat.buddingBlockId();
-            Match result = result(input,
-                budding == null ? "minecraft:budding_amethyst" : budding.toString(),
-                VILLAGER_MEDIA_COST);
-            if (result != null) {
-                return result;
-            }
+        // Any sufficiently experienced villager can grow budding amethyst.
+        if (amethystInput && villagerLevel(villager) >= 3) {
+            return result(input, FfdContent.BUDDING_AMETHYST.toString(), VILLAGER_MEDIA_COST);
         }
 
         if ("hexcasting:akashic_connector".equals(blockId)
@@ -533,23 +497,6 @@ public final class BrainsweepRecipes {
             }
         }
         return null;
-    }
-
-    private static boolean isAmethystInput(String blockId) {
-        ResourceLocation selected = AmethystCompat.blockId();
-        if (selected != null) {
-            return selected.toString().equals(blockId);
-        }
-        // amethyst_dust_block is this port's 1.12.2 replacement for the
-        // post-1.12 vanilla amethyst block used by the upstream recipes.
-        return "minecraft:amethyst_block".equals(blockId)
-            || "hexcasting:amethyst_dust_block".equals(blockId)
-            || "farmers_future_delight:amethyst_block".equals(blockId);
-    }
-
-    private static boolean isAllayLike(Entity entity) {
-        ResourceLocation id = net.minecraft.entity.EntityList.getKey(entity);
-        return new ResourceLocation("raids", "allay").equals(id);
     }
 
     private static int villagerLevel(EntityVillager villager) {

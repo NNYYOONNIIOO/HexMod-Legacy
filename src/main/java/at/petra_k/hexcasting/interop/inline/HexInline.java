@@ -2,7 +2,7 @@ package at.petra_k.hexcasting.interop.inline;
 
 import at.petra_k.hexcasting.api.casting.math.HexPattern;
 import com.samsthenerd.inline.api.InlineAPI;
-import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fml.common.Loader;
 
 /**
  * Small Inline-compatible facade embedded for Minecraft 1.12.2.
@@ -28,13 +28,15 @@ public final class HexInline {
         com.samsthenerd.inline.common.InlineCommonBuiltins.register();
         if (net.minecraftforge.fml.common.FMLCommonHandler.instance().getSide().isClient()) {
             loadClientIntegration();
-            try {
-                Class<?> patternPage = Class.forName(
-                    "at.petra_k.hexcasting.client.HexPatternPage");
-                patternPage.getMethod("register").invoke(null);
-            } catch (ReflectiveOperationException exception) {
-                throw new IllegalStateException(
-                    "Unable to initialize Patchouli pattern page", exception);
+            if (Loader.isModLoaded("patchouli")) {
+                try {
+                    Class<?> patternPage = Class.forName(
+                        "at.petra_k.hexcasting.client.HexPatternPage");
+                    patternPage.getMethod("register").invoke(null);
+                } catch (ReflectiveOperationException exception) {
+                    throw new IllegalStateException(
+                        "Unable to initialize Patchouli pattern page", exception);
+                }
             }
             try {
                 Class<?> renderer = Class.forName(

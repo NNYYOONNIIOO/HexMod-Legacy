@@ -19,9 +19,8 @@ import net.minecraftforge.oredict.OreDictionary;
  * Dynamic equivalent of Hex's seal_focus and seal_spellbook recipes.
  *
  * <p>The result must retain the complete input NBT, so a normal shaped or
- * shapeless recipe cannot represent it.  The honeycomb is optional in a
- * plain 1.12.2 installation, but becomes usable as soon as a backport
- * registers either the item or the {@code honeycomb} ore entry.</p>
+ * shapeless recipe cannot represent it. The seal uses FFD honeycomb or an
+ * equivalent item registered in the {@code honeycomb} ore entry.</p>
  */
 public final class SealRecipe implements IRecipe {
     private final ResourceLocation registryName;
@@ -108,8 +107,7 @@ public final class SealRecipe implements IRecipe {
         if (item != null) {
             ingredients.add(Ingredient.fromStacks(new ItemStack(item)));
         }
-        Item honeycomb = ForgeRegistries.ITEMS.getValue(
-            new ResourceLocation("cavesnotcliffs", "honeycomb"));
+        Item honeycomb = ForgeRegistries.ITEMS.getValue(FfdContent.HONEYCOMB);
         if (honeycomb != null) {
             ingredients.add(Ingredient.fromStacks(new ItemStack(honeycomb)));
         } else {
@@ -165,9 +163,7 @@ public final class SealRecipe implements IRecipe {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
-        Item registered = ForgeRegistries.ITEMS.getValue(
-            new ResourceLocation("cavesnotcliffs", "honeycomb"));
-        if (registered != null && stack.getItem() == registered) {
+        if (FfdContent.HONEYCOMB.equals(stack.getItem().getRegistryName())) {
             return true;
         }
         for (int oreId : OreDictionary.getOreIDs(stack)) {

@@ -32,7 +32,7 @@ public final class HexMissingMappings {
             if (replacement != null) {
                 mapping.remap(replacement);
             } else {
-                // Patchouli is a required runtime dependency for the guide.
+                // The old guide has no replacement when Patchouli is absent.
                 mapping.ignore();
             }
         }

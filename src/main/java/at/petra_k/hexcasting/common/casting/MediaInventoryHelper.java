@@ -8,7 +8,7 @@ import at.petra_k.hexcasting.common.capability.HexCapabilities;
 import at.petra_k.hexcasting.common.capability.HexItemMediaHolder;
 import at.petra_k.hexcasting.common.item.ItemMediaMaterial;
 import at.petra_k.hexcasting.common.lib.hex.CustomMediaValues;
-import at.petra_k.hexcasting.common.misc.AmethystCompat;
+import at.petra_k.hexcasting.common.misc.FfdContent;
 import at.petra_k.hexcasting.interop.baubles.BaublesExCompat;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
@@ -526,10 +526,8 @@ public final class MediaInventoryHelper {
     }
 
     /**
-     * 1.12.2 has no common item tags equivalent to the modern media tags, so
-     * the optional integrations are identified by registry name.  Unknown
-     * items remain untouched; known external amethyst shards participate
-     * without making either integration a hard Java dependency.
+     * 1.12.2 has no common item tags equivalent to the modern media tags,
+     * so identify the FFD shard and quenched block by registry name.
      */
     private static long staticMediaWorth(ItemStack stack) {
         if (CustomMediaValues.has(stack)) {
@@ -541,17 +539,7 @@ public final class MediaInventoryHelper {
         }
         String domain = id.getResourceDomain();
         String path = id.getResourcePath();
-        if ("minecraft".equals(domain) && "amethyst_shard".equals(path)) {
-            return MediaConstants.SHARD_UNIT;
-        }
-        ResourceLocation selectedShard = AmethystCompat.shardId();
-        if (selectedShard != null && selectedShard.equals(id)) {
-            return MediaConstants.SHARD_UNIT;
-        }
-        // Keep the older optional provider readable when it is present, but
-        // never let it compete with the selected Caves/Farmer provider.
-        if (AmethystCompat.legacyShardId().equals(id)
-            && selectedShard == null) {
+        if (FfdContent.AMETHYST_SHARD.equals(id)) {
             return MediaConstants.SHARD_UNIT;
         }
         if ("hexcasting".equals(domain) && "quenched_allay".equals(path)) {

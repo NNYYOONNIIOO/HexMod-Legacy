@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,7 +16,8 @@ import vazkii.patchouli.client.book.gui.GuiBookEntry;
 import vazkii.patchouli.client.book.gui.button.GuiButtonBookBookmark;
 
 /** Moves bookmark removal from Shift+left-click to Shift+right-click. */
-@Mixin(value = GuiBook.class, remap = false)
+@Pseudo
+@Mixin(targets = "vazkii.patchouli.client.book.gui.GuiBook", remap = false)
 public abstract class MixinPatchouliBookmarkActions {
     @Shadow
     boolean needsBookmarkUpdate;

@@ -17,13 +17,17 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.storage.loot.LootContext;
 import net.minecraft.world.storage.loot.LootEntry;
+import net.minecraft.world.storage.loot.LootEntryItem;
 import net.minecraft.world.storage.loot.LootPool;
 import net.minecraft.world.storage.loot.LootTable;
 import net.minecraft.world.storage.loot.RandomValueRange;
 import net.minecraft.world.storage.loot.conditions.LootCondition;
+import net.minecraft.world.storage.loot.functions.LootFunction;
+import net.minecraft.world.storage.loot.functions.SetNBT;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -47,6 +51,10 @@ public final class HexLootEvents {
     private static final double LORE_CHANCE = 0.4D;
     private static final double CYPHER_CHANCE = 0.4D;
     private static final UUID NIL_UUID = new UUID(0L, 0L);
+    private static final ResourceLocation GRANT_GUIDE =
+        new ResourceLocation(HexAPI.MOD_ID, "grant_patchi_book");
+    private static final ResourceLocation PATCHOULI_GUIDE =
+        new ResourceLocation("patchouli", "guide_book");
     private static final Map<ResourceLocation, Integer> SCROLL_INJECTIONS =
         new HashMap<>();
     private static final List<ResourceLocation> LORE_INJECTIONS =
@@ -101,6 +109,18 @@ public final class HexLootEvents {
         }
 
         ResourceLocation tableId = event.getName();
+        if (GRANT_GUIDE.equals(tableId)) {
+            if (ForgeRegistries.ITEMS.containsKey(PATCHOULI_GUIDE)) {
+                NBTTagCompound bookTag = new NBTTagCompound();
+                bookTag.setString("patchouli:book", "hexcasting:hexcasting");
+                LootCondition[] none = new LootCondition[0];
+                addPool(event.getTable(), "custom#hexcasting_guide_book",
+                    new LootEntryItem(ForgeRegistries.ITEMS.getValue(PATCHOULI_GUIDE), 1, 0,
+                        new LootFunction[] {new SetNBT(none, bookTag)}, none,
+                        "custom#hexcasting_guide_book_entry"));
+            }
+            return;
+        }
         if (HexAPI.MOD_ID.equals(tableId.getResourceDomain())
             && "random_scroll".equals(tableId.getResourcePath())) {
             addPool(event.getTable(), "custom#hexcasting_random_scroll",

@@ -1,6 +1,6 @@
 {
   "variants": {
-    "normal": {
+    "waterlogged=false": {
       "model": "hexcasting:conjured"
     },
     "waterlogged=true": {

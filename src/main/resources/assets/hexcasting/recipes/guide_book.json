@@ -1,5 +1,8 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "conditions": [
+    { "type": "forge:mod_loaded", "modid": "patchouli" }
+  ],
   "ingredients": [
     { "item": "minecraft:book" },
     { "item": "hexcasting:amethyst_dust" }

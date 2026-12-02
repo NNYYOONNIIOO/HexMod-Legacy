@@ -14,13 +14,11 @@ project and is maintained as a legacy branch for 1.12.2.
 
 - Minecraft 1.12.2
 - Minecraft Forge
-- [Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli)
-- [Raids Backport](https://www.curseforge.com/minecraft/mc-mods/raids-backport)
-- [Caves & Not Cliffs](https://modrinth.com/mod/caves-not-cliffs-backported) or [Farmer's Future Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-future-delight) (install one)
+- [Farmer's Future Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-future-delight) 1.7.0 or later
 
-Caves & Not Cliffs and Farmer's Delight
-Legacy are alternative required resource providers; if both are installed,
-Caves & Not Cliffs takes precedence.
+Farmer's Future Delight supplies the Allay, the amethyst blocks and items, and
+the cherry, mangrove, crimson, warped, and bamboo planks used in staff recipes.
+Keep the corresponding features enabled in its configuration to use these recipes.
 
 ### Optional integrations
 
@@ -28,11 +26,10 @@ The following mods are supported as optional integrations. They are not
 required to launch Hex Casting: Legacy unless a specific integration is being
 used:
 
+- [Patchouli](https://www.curseforge.com/minecraft/mc-mods/patchouli) (in-game guide)
+- MixinBooter (Mixin-based integration features, including virtual Elytra)
 - [Just Enough Items](https://www.curseforge.com/minecraft/mc-mods/jei)
 - Baubles or [BaublesEX](https://www.curseforge.com/minecraft/mc-mods/baubles-ex) (install one)
-- [Unseen's Nether Backport](https://www.curseforge.com/minecraft/mc-mods/unseens-nether-backport)
-- [BambooDecor](https://www.curseforge.com/minecraft/mc-mods/bamboodecor)
-- [Cherry_on_1.12.2](https://www.curseforge.com/minecraft/mc-mods/cherry-on-1-12-2)
 
 Optional integrations are only active when their corresponding mod is
 installed.

@@ -11,7 +11,7 @@ import at.petra_k.hexcasting.api.item.VariantItem;
 import at.petra_k.hexcasting.api.item.PigmentItem;
 import at.petra_k.hexcasting.common.entity.EntityWallScroll;
 import at.petra_k.hexcasting.api.misc.MediaConstants;
-import at.petra_k.hexcasting.common.misc.AmethystCompat;
+import at.petra_k.hexcasting.common.misc.FfdContent;
 import at.petra_k.hexcasting.common.lib.hex.CustomMediaValues;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.item.EntityItemFrame;
@@ -120,15 +120,7 @@ public final class HexCapabilityHandler {
             return CustomMediaValues.get(stack);
         }
         net.minecraft.util.ResourceLocation id = stack.getItem().getRegistryName();
-        if ("minecraft".equals(id.getResourceDomain())
-            && "amethyst_shard".equals(id.getResourcePath())) {
-            return MediaConstants.SHARD_UNIT;
-        }
-        net.minecraft.util.ResourceLocation selected = AmethystCompat.shardId();
-        if (selected != null && selected.equals(id)) {
-            return MediaConstants.SHARD_UNIT;
-        }
-        if (AmethystCompat.legacyShardId().equals(id) && selected == null) {
+        if (FfdContent.AMETHYST_SHARD.equals(id)) {
             return MediaConstants.SHARD_UNIT;
         }
         if (HexAPI.MOD_ID.equals(id.getResourceDomain())

@@ -58,7 +58,7 @@ public final class BrainsweepRecipeCategory
     @Override
     public void drawExtras(Minecraft minecraft) {
         // BrainsweepRecipeWrapper draws the registered target entity in the
-        // center panel (including the Raids Backport Allay).
+        // center panel (including the FFD Allay).
     }
 
     @Override

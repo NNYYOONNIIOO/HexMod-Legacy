@@ -11,6 +11,6 @@
   "credits": "Based on the Hex Casting project and compatible dependencies.",
   "logoFile": "",
   "screenshots": [],
-  "dependencies": ["patchouli", "raids"]
+  "dependencies": ["farmers_future_delight"]
 }
 ]

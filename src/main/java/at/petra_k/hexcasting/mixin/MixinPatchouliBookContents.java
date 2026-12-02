@@ -9,10 +9,10 @@ import com.google.gson.JsonPrimitive;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import vazkii.patchouli.client.book.BookContents;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -27,7 +27,8 @@ import java.util.Map;
  * keys such as {@code hexcasting.page.*} in its JSON, so translate those
  * values before Patchouli deserializes the book.</p>
  */
-@Mixin(BookContents.class)
+@Pseudo
+@Mixin(targets = "vazkii.patchouli.client.book.BookContents", remap = false)
 public abstract class MixinPatchouliBookContents {
     @Inject(method = "loadLocalizedJson", at = @At("RETURN"),
         cancellable = true, remap = false)

@@ -38,11 +38,11 @@ import at.petrak.paucal.api.PaucalAPI;
 
 /** 1.12.2 Forge entry point for the Hex Casting port. */
 @Mod(modid = HexCasting.MOD_ID, name = HexCasting.NAME, version = HexCasting.VERSION,
-    dependencies = "required-after:patchouli;required-after:raids;after:jei;after:baubles;after:farmersdelight")
+    dependencies = "required-after:farmers_future_delight@[1.7.0,);after:patchouli;after:jei;after:baubles;after:farmersdelight")
 public final class HexCasting {
     public static final String MOD_ID = "hexcasting";
     public static final String NAME = "Hex Casting: Legacy";
-    public static final String VERSION = "0.1.6-1.12.2";
+    public static final String VERSION = "0.1.5-1.12.2";
 
     @SidedProxy(
         clientSide = "at.petra_k.hexcasting.client.HexClientProxy",

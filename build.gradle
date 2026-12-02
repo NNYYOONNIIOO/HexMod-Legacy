@@ -17,7 +17,7 @@ apply plugin: 'org.spongepowered.mixin'
 apply plugin: 'eclipse'
 apply plugin: 'maven-publish'
 
-version = '0.1.6-1.12.2'
+version = '0.1.5-1.12.2'
 group = 'at.petra-k.hexcasting'
 archivesBaseName = 'HexCastingLegacy'
 
@@ -80,7 +80,7 @@ dependencies {
     // The userdev artifact is a special name and will get all sorts of transformations applied to it.
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2859'
 
-    implementation fg.deobf(files('libs/Patchouli-1.0-23.6.jar'))
+    compileOnly fg.deobf(files('libs/Patchouli-1.0-23.6.jar'))
     // Optional client/inventory integrations. They are available to the
     // compiler but must not be pulled in as runtime prerequisites.
     compileOnly fg.deobf(files('libs/jei_1.12.2-4.16.5.1030.jar'))
@@ -88,14 +88,11 @@ dependencies {
     compileOnly fg.deobf(files('libs/Baubles-1.12-1.5.2.jar'))
     compileOnly fg.deobf(files('libs/CraftTweaker2-1.12-4.1.20.703.jar'))
     compileOnly fg.deobf(files('libs/SmoothFont-mc1.12.2-2.1.4.jar'))
-    implementation fg.deobf(files('libs/Raids-Backport-1.12.2-1.1.5b.jar'))
-    implementation fg.deobf(files('libs/cavesnotcliffs-2.0.4.jar'))
-    implementation fg.deobf(files('libs/FarmersDelightLegacy-1.1.7.jar'))
+    implementation fg.deobf("curse.maven:farmers-future-delight-1637097:9963505")
 
-    def mixin = files('libs/!mixinbooter-11.17.jar')
-    implementation mixin
-    // MixinBooter is a runtime loader; the compiler needs the Mixin processor
-    // and its unshaded ASM classes explicitly when building fully offline.
+    compileOnly files('libs/!mixinbooter-11.17.jar')
+    // The compiler needs the Mixin processor and its unshaded ASM classes
+    // explicitly when building fully offline.
     annotationProcessor files(
         'libs/mixin-0.8.5.jar',
         'libs/asm-9.2.jar',

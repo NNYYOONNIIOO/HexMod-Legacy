@@ -45,9 +45,9 @@ public final class HexRecipeRegistry {
         ItemStack dust = hexItem("amethyst_dust");
         ItemStack charged = hexItem("charged_amethyst");
         ItemStack quenchedShard = hexItem("quenched_allay_shard");
-        ItemStack amethystShard = selectedAmethystShard();
+        ItemStack amethystShard = item(FfdContent.AMETHYST_SHARD);
         Object shard = oreOr("gemAmethyst", amethystShard);
-        Object amethystBlock = oreOr("blockAmethyst", selectedAmethystBlock());
+        Object amethystBlock = oreOr("blockAmethyst", item(FfdContent.AMETHYST_BLOCK));
         Object deepslate = oreOr("blockDeepslate", new ItemStack(Blocks.STONE));
         Object copper = oreOr("ingotCopper", ItemStack.EMPTY);
         Object rawIron = oreOr("rawIron", ItemStack.EMPTY);
@@ -155,11 +155,11 @@ public final class HexRecipeRegistry {
             Blocks.GLASS, Items.WHEAT_SEEDS, Items.ARROW, Items.BREAD,
             Items.WHEAT, rawIron, rawCopper, new ItemStack(Blocks.STONEBRICK),
             Items.WATER_BUCKET, Items.GLASS_BOTTLE,
-            externalItemOr("cavesnotcliffs", "azalea",
+            externalItemOr(FfdContent.MOD_ID, "azalea",
                 new ItemStack(Blocks.LEAVES, 1, OreDictionary.WILDCARD_VALUE)),
-            externalItemOr("cavesnotcliffs", "honeycomb",
+            externalItemOr(FfdContent.MOD_ID, "honeycomb",
                 new ItemStack(Items.SUGAR)),
-            externalItemOr("cavesnotcliffs", "moss_block",
+            externalItemOr(FfdContent.MOD_ID, "moss_block",
                 new ItemStack(Blocks.MOSSY_COBBLESTONE)),
             Items.CARROT, Items.REPEATER, Items.EGG
         };
@@ -283,11 +283,17 @@ public final class HexRecipeRegistry {
                                              ItemStack charged,
                                              ItemStack quenchedShard,
                                              List<ItemStack> circleComponents) {
-        String[] variants = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak"};
-        for (String variant : variants) {
+        String[] vanillaVariants = {"oak", "spruce", "birch", "jungle", "acacia", "dark_oak"};
+        for (String variant : vanillaVariants) {
             shaped(event, "staff/" + variant, hexItem("staff/" + variant),
                 new String[] {" SA", " WS", "S  "},
                 'A', charged, 'S', Items.STICK, 'W', vanillaPlanks(variant));
+        }
+        String[] ffdVariants = {"cherry", "mangrove", "crimson", "warped", "bamboo"};
+        for (String variant : ffdVariants) {
+            shaped(event, "staff/" + variant, hexItem("staff/" + variant),
+                new String[] {" SA", " WS", "S  "},
+                'A', charged, 'S', Items.STICK, 'W', item(FfdContent.id(variant + "_planks")));
         }
         shaped(event, "staff/edified", hexItem("staff/edified"),
             new String[] {" SA", " WS", "S  "},
@@ -338,19 +344,6 @@ public final class HexRecipeRegistry {
             shaped(event, pillarName, blockItem(pillarName), 2,
                 new String[] {"#", "#"}, '#', base);
         }
-    }
-
-    private static ItemStack selectedAmethystShard() {
-        ResourceLocation id = AmethystCompat.shardId();
-        if (id == null) {
-            id = AmethystCompat.legacyShardId();
-        }
-        return item(id);
-    }
-
-    private static ItemStack selectedAmethystBlock() {
-        ResourceLocation id = AmethystCompat.blockId();
-        return id == null ? blockItem("amethyst_dust_block") : item(id);
     }
 
     private static Object ore(String name) {
