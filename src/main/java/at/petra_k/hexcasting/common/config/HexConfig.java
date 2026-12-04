@@ -2,6 +2,7 @@ package at.petra_k.hexcasting.common.config;
 
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
+import net.minecraftforge.fml.common.FMLCommonHandler;
 import net.minecraft.util.ResourceLocation;
 
 import java.io.File;
@@ -401,13 +402,16 @@ public final class HexConfig {
     }
 
     private static String currentClientLanguage() {
+        if (FMLCommonHandler.instance().getSide().isServer()) {
+            return "";
+        }
         try {
             Class<?> proxy = Class.forName(
                 "at.petra_k.hexcasting.client.HexClientProxy");
             Object language = proxy.getMethod("currentLanguage").invoke(null);
             return language instanceof String ? (String) language : "";
         } catch (ReflectiveOperationException ignored) {
-            // Dedicated servers do not have the client proxy or language manager.
+            // Client language defaults can still be applied once the client is ready.
             return "";
         }
     }
